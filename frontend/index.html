@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌍 Eco-Route Planner</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .form-section {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #4CAF50;
+        }
+
+        .coordinates-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+            width: 100%;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+        }
+
+        .results {
+            margin-top: 30px;
+        }
+
+        .route-card {
+            background: white;
+            border: 2px solid #e1e5e9;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            transition: all 0.3s;
+        }
+
+        .route-card:hover {
+            border-color: #4CAF50;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .route-card.eco-friendly {
+            border-left: 5px solid #4CAF50;
+        }
+
+        .route-card.moderate {
+            border-left: 5px solid #FF9800;
+        }
+
+        .route-card.high-emissions {
+            border-left: 5px solid #f44336;
+        }
+
+        .route-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .transport-mode {
+            font-size: 1.2em;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .co2-badge {
+            background: #4CAF50;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: 600;
+        }
+
+        .co2-badge.high {
+            background: #f44336;
+        }
+
+        .co2-badge.moderate {
+            background: #FF9800;
+        }
+
+        .route-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .detail-item {
+            text-align: center;
+        }
+
+        .detail-label {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .detail-value {
+            font-size: 1.1em;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .route-summary {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            font-style: italic;
+            color: #555;
+        }
+
+        .error {
+            background: #ffebee;
+            color: #c62828;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #f44336;
+            margin-bottom: 20px;
+        }
+
+        .success {
+            background: #e8f5e8;
+            color: #2e7d32;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #4CAF50;
+            margin-bottom: 20px;
+        }
+
+        .example-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .example-btn {
+            background: #e3f2fd;
+            color: #1976d2;
+            border: 1px solid #bbdefb;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+
+        .example-btn:hover {
+            background: #bbdefb;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🌍 Eco-Route Planner</h1>
+            <p>Find the most environmentally friendly route to your destination</p>
+        </div>
+
+        <div class="content">
+            <div class="form-section">
+                <h2>📍 Route Details</h2>
+                <form id="routeForm">
+                    <div class="form-group">
+                        <label for="startLocation">Start Location</label>
+                        <input type="text" id="startLocation" placeholder="e.g., London, UK">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="endLocation">End Location</label>
+                        <input type="text" id="endLocation" placeholder="e.g., Paris, France">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Start Coordinates (optional)</label>
+                        <div class="coordinates-grid">
+                            <input type="number" id="startLat" placeholder="Latitude" step="any">
+                            <input type="number" id="startLng" placeholder="Longitude" step="any">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>End Coordinates (optional)</label>
+                        <div class="coordinates-grid">
+                            <input type="number" id="endLat" placeholder="Latitude" step="any">
+                            <input type="number" id="endLng" placeholder="Longitude" step="any">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn" id="submitBtn">
+                        🌱 Find Eco-Friendly Routes
+                    </button>
+                </form>
+
+                <div class="example-buttons">
+                    <button class="example-btn" onclick="loadExample('london-paris')">London → Paris</button>
+                    <button class="example-btn" onclick="loadExample('nyc-boston')">NYC → Boston</button>
+                    <button class="example-btn" onclick="loadExample('berlin-munich')">Berlin → Munich</button>
+                </div>
+            </div>
+
+            <div id="loading" class="loading" style="display: none;">
+                <p>🌱 Calculating eco-friendly routes...</p>
+            </div>
+
+            <div id="error" class="error" style="display: none;"></div>
+            <div id="success" class="success" style="display: none;"></div>
+
+            <div id="results" class="results"></div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE_URL = 'http://localhost:8080';
+
+        // Example routes
+        const examples = {
+            'london-paris': {
+                startLocation: 'London',
+                endLocation: 'Paris',
+                startLat: 51.5074,
+                startLng: -0.1278,
+                endLat: 48.8566,
+                endLng: 2.3522
+            },
+            'nyc-boston': {
+                startLocation: 'New York',
+                endLocation: 'Boston',
+                startLat: 40.7128,
+                startLng: -74.0060,
+                endLat: 42.3601,
+                endLng: -71.0589
+            },
+            'berlin-munich': {
+                startLocation: 'Berlin',
+                endLocation: 'Munich',
+                startLat: 52.5200,
+                startLng: 13.4050,
+                endLat: 48.1351,
+                endLng: 11.5820
+            }
+        };
+
+        function loadExample(exampleKey) {
+            const example = examples[exampleKey];
+            if (example) {
+                document.getElementById('startLocation').value = example.startLocation;
+                document.getElementById('endLocation').value = example.endLocation;
+                document.getElementById('startLat').value = example.startLat;
+                document.getElementById('startLng').value = example.startLng;
+                document.getElementById('endLat').value = example.endLat;
+                document.getElementById('endLng').value = example.endLng;
+            }
+        }
+
+        function showLoading() {
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('error').style.display = 'none';
+            document.getElementById('success').style.display = 'none';
+            document.getElementById('results').innerHTML = '';
+        }
+
+        function hideLoading() {
+            document.getElementById('loading').style.display = 'none';
+        }
+
+        function showError(message) {
+            document.getElementById('error').textContent = message;
+            document.getElementById('error').style.display = 'block';
+        }
+
+        function showSuccess(message) {
+            document.getElementById('success').textContent = message;
+            document.getElementById('success').style.display = 'block';
+        }
+
+        function getEcoClass(co2Emissions) {
+            if (co2Emissions === 0) return 'eco-friendly';
+            if (co2Emissions < 5) return 'moderate';
+            return 'high-emissions';
+        }
+
+        function getCO2BadgeClass(co2Emissions) {
+            if (co2Emissions === 0) return '';
+            if (co2Emissions < 5) return 'moderate';
+            return 'high';
+        }
+
+        function formatDuration(minutes) {
+            const hours = Math.floor(minutes / 60);
+            const mins = minutes % 60;
+            if (hours > 0) {
+                return `${hours}h ${mins}m`;
+            }
+            return `${mins}m`;
+        }
+
+        function displayResults(data) {
+            const resultsDiv = document.getElementById('results');
+            
+            if (!data.routes || data.routes.length === 0) {
+                resultsDiv.innerHTML = '<p>No routes found for the specified locations.</p>';
+                return;
+            }
+
+            let html = '<h2>🌱 Eco-Friendly Route Options</h2>';
+            
+            data.routes.forEach((route, index) => {
+                const ecoClass = getEcoClass(route.co2_emissions_kg);
+                const badgeClass = getCO2BadgeClass(route.co2_emissions_kg);
+                const durationMinutes = Math.round(route.duration_minutes / 60);
+                
+                html += `
+                    <div class="route-card ${ecoClass}">
+                        <div class="route-header">
+                            <div class="transport-mode">
+                                ${getTransportIcon(route.transport_mode)} ${formatTransportMode(route.transport_mode)}
+                            </div>
+                            <div class="co2-badge ${badgeClass}">
+                                ${route.co2_emissions_kg.toFixed(2)} kg CO₂
+                            </div>
+                        </div>
+                        
+                        <div class="route-details">
+                            <div class="detail-item">
+                                <div class="detail-label">Distance</div>
+                                <div class="detail-value">${route.distance_km.toFixed(1)} km</div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-label">Duration</div>
+                                <div class="detail-value">${formatDuration(durationMinutes)}</div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-label">Eco Score</div>
+                                <div class="detail-value">${getEcoScore(route.co2_emissions_kg)}</div>
+                            </div>
+                        </div>
+                        
+                        <div class="route-summary">
+                            ${route.summary}
+                        </div>
+                    </div>
+                `;
+            });
+
+            resultsDiv.innerHTML = html;
+        }
+
+        function getTransportIcon(mode) {
+            const icons = {
+                'driving': '🚗',
+                'cycling': '🚴',
+                'walking': '🚶',
+                'public-transport': '🚌'
+            };
+            return icons[mode] || '🚀';
+        }
+
+        function formatTransportMode(mode) {
+            const modes = {
+                'driving': 'Driving',
+                'cycling': 'Cycling',
+                'walking': 'Walking',
+                'public-transport': 'Public Transport'
+            };
+            return modes[mode] || mode;
+        }
+
+        function getEcoScore(co2Emissions) {
+            if (co2Emissions === 0) return '🌱 Excellent';
+            if (co2Emissions < 1) return '🌿 Good';
+            if (co2Emissions < 5) return '🟡 Moderate';
+            return '🔴 High Impact';
+        }
+
+        document.getElementById('routeForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = {
+                start_location: document.getElementById('startLocation').value,
+                end_location: document.getElementById('endLocation').value,
+                start_lat: parseFloat(document.getElementById('startLat').value) || 0,
+                start_lng: parseFloat(document.getElementById('startLng').value) || 0,
+                end_lat: parseFloat(document.getElementById('endLat').value) || 0,
+                end_lng: parseFloat(document.getElementById('endLng').value) || 0
+            };
+
+            // Validate that we have at least some location data
+            if (!formData.start_location && !formData.start_lat && !formData.start_lng) {
+                showError('Please provide a start location or coordinates');
+                return;
+            }
+
+            if (!formData.end_location && !formData.end_lat && !formData.end_lng) {
+                showError('Please provide an end location or coordinates');
+                return;
+            }
+
+            showLoading();
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/routes`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    throw new Error(`Server error: ${response.status} - ${errorText}`);
+                }
+
+                const data = await response.json();
+                hideLoading();
+                showSuccess(`Found ${data.routes.length} route options!`);
+                displayResults(data);
+
+            } catch (error) {
+                hideLoading();
+                showError(`Failed to get routes: ${error.message}`);
+                console.error('Error:', error);
+            }
+        });
+
+        // Test API connection on page load
+        window.addEventListener('load', async () => {
+            try {
+                const response = await fetch(`${API_BASE_URL}/health`);
+                if (response.ok) {
+                    console.log('✅ Backend API is running');
+                } else {
+                    console.warn('⚠️ Backend API health check failed');
+                }
+            } catch (error) {
+                console.warn('⚠️ Backend API is not available:', error.message);
+            }
+        });
+    </script>
+</body>
+</html>
+
